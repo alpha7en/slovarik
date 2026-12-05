@@ -61,7 +61,10 @@ export function confetti(count = 150) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const colors = ['#2D6CDF', '#F26B1D', '#1FA971', '#F5B700', '#E5484D', '#9B5DE5'];
+  const isClassic = document.documentElement.dataset.theme === 'classic';
+  const colors = isClassic
+    ? ['#2D6CDF', '#F26B1D', '#1FA971', '#F5B700', '#E5484D', '#9B5DE5']
+    : ['#E8A838', '#C87620', '#5E3315', '#198C58', '#E04F16', '#F8DB94'];
   const P = Array.from({ length: count }, () => ({
     x: W / 2 + (Math.random() - 0.5) * 90, y: H * 0.32,
     vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 14 - 4,

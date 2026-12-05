@@ -357,3 +357,632 @@ textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; pa
 }
 @media (min-height: 760px) { .emo { font-size: 76px; } }
 .field .chips + .chips { background: var(--bg2); padding: 10px; border-radius: 14px; }
+
+/* =========================== Леопардовый стиль =========================== */
+:root[data-theme="leopard"],
+:root[data-theme="soft"] {
+  --bg: #F4E5CD;
+  --bg2: #EBD4B1;
+  --card: #FFFBF4;
+  --card-glass: rgba(255, 251, 244, .88);
+  --ink: #26160B;
+  --muted: #6C4F36;
+  --line: #DFC39B;
+  --accent: #5C3214;
+  --accent-2: #7D461D;
+  --accent-warm: #B8651A;
+  --accent-gold: #E6A136;
+  --accent-soft: #FAE7C5;
+  --on-accent: #FFFBF4;
+  --hard: #D94111;
+  --hard-soft: #FFE4D4;
+  --good: #168050;
+  --good-soft: #DBF2E6;
+  --bad: #C92A37;
+  --bad-soft: #FCE1E3;
+  --gold: #D98F00;
+  --s-new: #DEC6A4;
+  --s-learn: #EBA834;
+  --s-known: #B86524;
+  --s-master: #198C58;
+  --shadow: 0 1px 0 rgba(92, 50, 20, .08), 0 10px 26px -14px rgba(68, 36, 10, .34);
+  --fur-grad: linear-gradient(125deg, #F6CA70 0%, #E39F3C 52%, #C6781E 100%);
+  --leo-page: url('../img/leo-bg.svg');
+  --leo-plaque: url('../img/leo-card.svg');
+  --leo-fur: url('../img/leo-rich.svg');
+  --leo-btn: url('../img/leo-gold.svg');
+  --leo-scrim-card: linear-gradient(150deg, rgba(255, 251, 244, .92) 0%, rgba(255, 251, 244, .82) 56%, rgba(255, 248, 234, .42) 100%);
+  --leo-scrim-list: linear-gradient(90deg, rgba(255, 251, 244, .97) 0%, rgba(255, 251, 244, .92) 54%, rgba(255, 247, 232, .38) 100%);
+  --leo-scrim-mode: linear-gradient(155deg, rgba(255, 251, 244, .92) 0%, rgba(255, 251, 244, .80) 48%, rgba(255, 245, 226, .30) 100%);
+  --leo-scrim-dock: linear-gradient(180deg, rgba(244, 224, 190, .74) 0%, rgba(235, 207, 164, .88) 100%);
+  --leo-btn-grad: linear-gradient(135deg, #6A3A18 0%, #46230C 100%);
+  --leo-ribbon-op: .96;
+}
+:root[data-theme="soft"] {
+  --leo-page: url('../img/leo-card.svg');
+  --leo-scrim-card: linear-gradient(150deg, rgba(255, 251, 244, .98), rgba(255, 251, 244, .93));
+  --leo-scrim-list: linear-gradient(90deg, rgba(255, 251, 244, .99), rgba(255, 251, 244, .95));
+  --leo-scrim-mode: linear-gradient(155deg, rgba(255, 251, 244, .97), rgba(255, 251, 244, .90));
+  --leo-scrim-dock: linear-gradient(180deg, rgba(244, 229, 205, .94), rgba(235, 212, 177, .96));
+  --leo-ribbon-op: .72;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="leopard"],
+  :root[data-theme="soft"] {
+    --bg: #1E1510;
+    --bg2: #2A1E16;
+    --card: #2E2118;
+    --card-glass: rgba(46, 33, 24, .88);
+    --ink: #F8EFE2;
+    --muted: #C2A88D;
+    --line: #4C3727;
+    --accent: #E8AC46;
+    --accent-2: #F3C36B;
+    --accent-warm: #F0B652;
+    --accent-gold: #F0B652;
+    --accent-soft: #432E1C;
+    --on-accent: #221206;
+    --hard: #FF8243;
+    --hard-soft: #442718;
+    --good: #34C786;
+    --good-soft: #173728;
+    --bad: #FF666C;
+    --bad-soft: #412023;
+    --gold: #F5BC42;
+    --s-new: #4A382B;
+    --s-learn: #E8A838;
+    --s-known: #D07D32;
+    --s-master: #34C786;
+    --shadow: 0 1px 0 rgba(255, 215, 160, .06), 0 10px 26px -14px rgba(0, 0, 0, .65);
+    --fur-grad: linear-gradient(125deg, #C88C34 0%, #9E631D 52%, #704111 100%);
+    --leo-page: url('../img/leo-dark.svg');
+    --leo-plaque: url('../img/leo-dark.svg');
+    --leo-scrim-card: linear-gradient(150deg, rgba(46, 33, 24, .92) 0%, rgba(46, 33, 24, .82) 58%, rgba(46, 33, 24, .46) 100%);
+    --leo-scrim-list: linear-gradient(90deg, rgba(46, 33, 24, .96) 0%, rgba(46, 33, 24, .90) 56%, rgba(46, 33, 24, .46) 100%);
+    --leo-scrim-mode: linear-gradient(155deg, rgba(46, 33, 24, .92) 0%, rgba(46, 33, 24, .80) 48%, rgba(46, 33, 24, .40) 100%);
+    --leo-scrim-dock: linear-gradient(180deg, rgba(30, 21, 16, .80) 0%, rgba(24, 16, 12, .94) 100%);
+    --leo-btn-grad: linear-gradient(135deg, #F1BC5C 0%, #D49029 100%);
+  }
+  :root[data-theme="soft"] {
+    --leo-scrim-card: linear-gradient(150deg, rgba(46, 33, 24, .97), rgba(46, 33, 24, .92));
+    --leo-scrim-list: linear-gradient(90deg, rgba(46, 33, 24, .98), rgba(46, 33, 24, .95));
+    --leo-scrim-mode: linear-gradient(155deg, rgba(46, 33, 24, .97), rgba(46, 33, 24, .91));
+  }
+}
+
+/* Фоны страниц */
+:root:not([data-theme="classic"]) body {
+  background-color: var(--bg);
+  background-image: var(--leo-page);
+  background-size: 256px 256px;
+}
+
+/* Чёткие капсулы для заголовков поверх леопардового фона */
+:root:not([data-theme="classic"]) .brand {
+  background: var(--card-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 5px 14px 5px 5px;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow);
+}
+:root:not([data-theme="classic"]) .top h1 {
+  background: var(--card-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 5px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 24px;
+}
+:root:not([data-theme="classic"]) .logo {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(56, 28, 10, .86) 0%, rgba(56, 28, 10, .72) 54%, rgba(56, 28, 10, .14) 100%),
+    var(--leo-fur),
+    var(--fur-grad);
+  background-size: 100% 100%, 78px 78px, 100% 100%;
+  color: #FFFBF2;
+  border: 1.5px solid rgba(255, 228, 170, .65);
+  box-shadow: inset 0 -3px 0 rgba(36, 16, 4, .35), 0 4px 10px -4px rgba(72, 38, 10, .45);
+  text-shadow: 0 1px 3px rgba(30, 12, 2, .7);
+}
+:root:not([data-theme="classic"]) .logo::after {
+  background: #F4AD3D;
+}
+:root:not([data-theme="classic"]) .pill {
+  background-color: var(--card);
+  background-image: var(--leo-scrim-list), var(--leo-plaque);
+  background-size: 100% 100%, 128px 128px;
+  border: 1.5px solid var(--line);
+}
+:root:not([data-theme="classic"]) .streak.lit {
+  border-color: var(--accent-gold);
+  background-image: linear-gradient(135deg, rgba(255, 246, 224, .92), rgba(250, 225, 172, .76)), var(--leo-plaque);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="classic"]) .streak.lit {
+    background-image: linear-gradient(135deg, rgba(72, 47, 24, .94), rgba(56, 36, 18, .80)), var(--leo-plaque);
+  }
+}
+:root:not([data-theme="classic"]) .sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  background: var(--card-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  padding: 5px 13px 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  margin: 4px 0 -2px;
+  font-size: 15px;
+  box-shadow: 0 4px 12px -8px rgba(60, 30, 8, .32);
+}
+:root:not([data-theme="classic"]) .sec::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-image: var(--leo-fur), var(--fur-grad);
+  background-size: 46px 46px, 100% 100%;
+  border: 1.5px solid var(--accent-warm);
+  flex: none;
+}
+
+/* Карточки и плашки с деликатной леопардовой фактурой и кантами */
+:root:not([data-theme="classic"]) .card {
+  background-color: var(--card);
+  background-image: var(--leo-scrim-card), var(--leo-plaque);
+  background-size: 100% 100%, 190px 190px;
+  border: 1.5px solid var(--line);
+}
+:root:not([data-theme="classic"]) .hero,
+:root:not([data-theme="classic"]) .mastery,
+:root:not([data-theme="classic"]) .intro {
+  position: relative;
+  overflow: hidden;
+  padding-top: 22px;
+}
+:root:not([data-theme="classic"]) .hero::before,
+:root:not([data-theme="classic"]) .mastery::before,
+:root:not([data-theme="classic"]) .intro::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 8px;
+  background-image: var(--leo-fur), var(--fur-grad);
+  background-size: 145px 145px, 100% 100%;
+  background-position: 18px -20px, 0 0;
+  opacity: var(--leo-ribbon-op);
+  pointer-events: none;
+}
+:root:not([data-theme="classic"]) .mastery::before {
+  height: 6px;
+  background-position: 86px -44px, 0 0;
+}
+:root:not([data-theme="classic"]) .intro {
+  border: 1.5px dashed var(--accent-warm);
+  box-shadow: var(--shadow);
+}
+:root:not([data-theme="classic"]) .intro::before {
+  height: 6px;
+  background-position: 140px -10px, 0 0;
+}
+:root:not([data-theme="classic"]) .ring .rf { stroke: var(--accent-warm); }
+:root:not([data-theme="classic"]) .ring .rf.full { stroke: var(--good); }
+:root:not([data-theme="classic"]) .bar i {
+  background-image: var(--leo-btn), linear-gradient(90deg, var(--accent-warm), var(--accent-gold));
+  background-size: 96px 96px, 100% 100%;
+}
+:root:not([data-theme="classic"]) .bar.warn i {
+  background-image: var(--leo-btn), linear-gradient(90deg, var(--hard), #F59E56);
+  background-size: 96px 96px, 100% 100%;
+}
+
+/* Главная кнопка «Умная тренировка» — флагманский золотой леопард */
+:root:not([data-theme="classic"]) .cta {
+  position: relative;
+  overflow: hidden;
+  background-color: #C97E22;
+  background-image:
+    linear-gradient(100deg, rgba(44, 21, 7, .88) 0%, rgba(56, 27, 9, .80) 58%, rgba(58, 28, 10, .38) 100%),
+    var(--leo-fur),
+    var(--fur-grad);
+  background-size: 100% 100%, 148px 148px, 100% 100%;
+  background-position: 0 0, 12px -16px, 0 0;
+  color: #FFFBF2;
+  border: 1.5px solid rgba(248, 210, 132, .72);
+  box-shadow:
+    0 14px 28px -14px rgba(72, 35, 8, .68),
+    inset 0 1px 0 rgba(255, 240, 200, .48),
+    inset 0 -4px 0 rgba(36, 15, 4, .44);
+}
+:root:not([data-theme="classic"]) .cta-ic {
+  background: rgba(255, 236, 196, .18);
+  border: 1.5px solid rgba(255, 224, 160, .45);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2);
+}
+:root:not([data-theme="classic"]) .cta-t b {
+  text-shadow: 0 1px 4px rgba(24, 10, 2, .55);
+}
+:root:not([data-theme="classic"]) .cta-t small {
+  color: #FCE9C5;
+  opacity: .96;
+  text-shadow: 0 1px 3px rgba(24, 10, 2, .5);
+}
+:root:not([data-theme="classic"]) .cta-go {
+  color: #FFF7E4;
+  opacity: .95;
+  text-shadow: 0 2px 6px rgba(30, 12, 2, .7);
+}
+:root:not([data-theme="classic"]) .fixbar {
+  border: 1.5px solid color-mix(in srgb, var(--bad) 45%, var(--line));
+  border-left: 6px solid var(--bad);
+}
+
+/* Карточки 8 режимов — спокойная подложка под текст + леопардовые пятна в углу + фирменная лента сверху */
+:root:not([data-theme="classic"]) .mode {
+  position: relative;
+  overflow: hidden;
+  padding-top: 18px;
+  border: 1.5px solid var(--line);
+  background-color: var(--card);
+  background-image: var(--leo-scrim-mode), var(--leo-plaque);
+  background-size: 100% 100%, 155px 155px;
+  background-position: 0 0, 24px 18px;
+}
+:root:not([data-theme="classic"]) .mode::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 7px;
+  background-image: var(--leo-fur), var(--m-grad, var(--fur-grad));
+  background-size: 118px 118px, 100% 100%;
+  opacity: var(--leo-ribbon-op);
+  pointer-events: none;
+}
+:root:not([data-theme="classic"]) .mode:nth-child(1) { --m-grad: linear-gradient(90deg, #F6CB72, #DF952E); }
+:root:not([data-theme="classic"]) .mode:nth-child(2) { --m-grad: linear-gradient(90deg, #F3AE52, #D47922); background-position: 0 0, 74px 48px; }
+:root:not([data-theme="classic"]) .mode:nth-child(3) { --m-grad: linear-gradient(90deg, #88C693, #4F9A66); background-position: 0 0, 120px 10px; }
+:root:not([data-theme="classic"]) .mode:nth-child(4) { --m-grad: linear-gradient(90deg, #E5A764, #B56925); background-position: 0 0, 42px 92px; }
+:root:not([data-theme="classic"]) .mode:nth-child(5) { --m-grad: linear-gradient(90deg, #F3A174, #D66B40); background-position: 0 0, 96px 76px; }
+:root:not([data-theme="classic"]) .mode:nth-child(6) { --m-grad: linear-gradient(90deg, #F8D66B, #E0A220); background-position: 0 0, 14px 124px; }
+:root:not([data-theme="classic"]) .mode:nth-child(7) { --m-grad: linear-gradient(90deg, #EB8E84, #C9554E); background-position: 0 0, 138px 60px; }
+:root:not([data-theme="classic"]) .mode:nth-child(8) { --m-grad: linear-gradient(90deg, #CFA97E, #8B5C34); background-position: 0 0, 62px 140px; }
+:root:not([data-theme="classic"]) .mode em {
+  top: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+
+/* Нижний таббар с мягкой леопардовой подложкой и золотой кромкой */
+:root:not([data-theme="classic"]) .tabbar {
+  background-color: var(--card-glass);
+  background-image: var(--leo-scrim-card), var(--leo-plaque);
+  background-size: 100% 100%, 170px 170px;
+  border-top: 0;
+  box-shadow: 0 -6px 20px -12px rgba(62, 32, 8, .35);
+}
+:root:not([data-theme="classic"]) .tabbar::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3.5px;
+  background-image: var(--leo-fur), var(--fur-grad);
+  background-size: 120px 120px, 100% 100%;
+  opacity: var(--leo-ribbon-op);
+}
+:root:not([data-theme="classic"]) .tab {
+  border-radius: 14px;
+  margin: 0 2px;
+  transition: background .15s, color .15s;
+}
+:root:not([data-theme="classic"]) .tab.on {
+  color: var(--accent-warm);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+/* Кнопки и активные чипы — глубокий эспрессо (днём) / тёплое золото (ночью) с мерцающими пятнами */
+:root:not([data-theme="classic"]) .btn {
+  background-color: var(--accent);
+  background-image: var(--leo-btn), var(--leo-btn-grad);
+  background-size: 120px 120px, 100% 100%;
+  color: var(--on-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 194, .28), inset 0 -3px 0 rgba(0, 0, 0, .24), 0 6px 14px -8px rgba(56, 26, 6, .5);
+}
+:root:not([data-theme="classic"]) .btn.ghost {
+  background-color: var(--bg2);
+  background-image: none;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+}
+:root:not([data-theme="classic"]) .link { color: var(--accent-warm); }
+:root:not([data-theme="classic"]) .chip {
+  border-color: var(--line);
+  box-shadow: 0 2px 6px -4px rgba(70, 38, 12, .25);
+}
+:root:not([data-theme="classic"]) .chip.on {
+  background-color: var(--accent);
+  background-image: var(--leo-btn), var(--leo-btn-grad);
+  background-size: 100px 100px, 100% 100%;
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+:root:not([data-theme="classic"]) .chip.static { box-shadow: none; }
+
+/* Словарь: алфавитные плашки и строки слов (лево чистое для чтения, право с мягким леопардом) */
+:root:not([data-theme="classic"]) .search {
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+:root:not([data-theme="classic"]) .lhead {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-left: 5px solid var(--accent-gold);
+  padding: 3px 12px 3px 9px;
+  border-radius: 10px;
+  margin: 12px 0 4px;
+  box-shadow: 0 3px 8px -6px rgba(60, 30, 8, .35);
+}
+:root:not([data-theme="classic"]) .wrow,
+:root:not([data-theme="classic"]) .err {
+  background-color: var(--card);
+  background-image: var(--leo-scrim-list), var(--leo-plaque);
+  background-size: 100% 100%, 145px 145px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+:root:not([data-theme="classic"]) .err { border-left: 4px solid var(--bad); }
+:root:not([data-theme="classic"]) .err.okk { border-left-color: var(--good); }
+
+/* Шторка */
+:root:not([data-theme="classic"]) .sheet-bg { background: rgba(28, 15, 5, .48); }
+:root:not([data-theme="classic"]) .sheet {
+  background-color: var(--bg);
+  background-image: var(--leo-page);
+  background-size: 240px 240px;
+  border-top: 5px solid var(--accent-gold);
+  box-shadow: 0 -14px 36px -12px rgba(36, 16, 4, .48);
+}
+:root:not([data-theme="classic"]) .grab { background: color-mix(in srgb, var(--accent-warm) 45%, var(--line)); }
+:root:not([data-theme="classic"]) .sheet-x { background: var(--card); border: 1.5px solid var(--line); color: var(--ink); }
+:root:not([data-theme="classic"]) .sheet .field {
+  background: var(--card-glass);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+}
+:root:not([data-theme="classic"]) .sheet .field .chips + .chips { background: var(--bg2); }
+:root:not([data-theme="classic"]) .sheet h2,
+:root:not([data-theme="classic"]) .sheet > p.muted {
+  background: var(--card-glass);
+  border-radius: 14px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+:root:not([data-theme="classic"]) .sheet h2 { padding-right: 44px; }
+:root:not([data-theme="classic"]) .about {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+}
+:root:not([data-theme="classic"]) .hint {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-left: 5px solid var(--accent-gold);
+}
+:root:not([data-theme="classic"]) .wstats > div {
+  border: 1.5px solid var(--line);
+  background-image: var(--leo-scrim-card), var(--leo-plaque);
+  background-size: 100% 100%, 120px 120px;
+}
+:root:not([data-theme="classic"]) .wd .word {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 10px 20px 12px;
+  box-shadow: var(--shadow);
+}
+
+/* Прогресс и награды */
+:root:not([data-theme="classic"]) .a.got {
+  position: relative;
+  overflow: hidden;
+  padding-top: 13px;
+  border: 1.5px solid var(--accent-gold);
+  background-image: var(--leo-scrim-mode), var(--leo-plaque);
+  background-size: 100% 100%, 120px 120px;
+}
+:root:not([data-theme="classic"]) .a.got::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background-image: var(--leo-fur), var(--fur-grad);
+  background-size: 90px 90px, 100% 100%;
+}
+:root:not([data-theme="classic"]) .foot {
+  background: var(--card-glass);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+:root:not([data-theme="classic"]) .seg { border: 1px solid var(--line); }
+:root:not([data-theme="classic"]) .seg button.on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 6px -2px rgba(60, 30, 8, .25);
+}
+
+/* Экран задания: богатая леопардовая рамка вокруг ЧИСТОЙ карточки слова и чётких клавиш */
+:root:not([data-theme="classic"]) .session {
+  background-color: var(--bg);
+  background-image: var(--leo-page);
+  background-size: 256px 256px;
+}
+:root:not([data-theme="classic"]) .x {
+  background: var(--card-glass);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+:root:not([data-theme="classic"]) .pbar {
+  background: var(--card-glass);
+  border: 1.5px solid var(--line);
+  height: 14px;
+}
+:root:not([data-theme="classic"]) .pbar i {
+  background-image: var(--leo-btn), linear-gradient(90deg, #1FA971, #147E52);
+  background-size: 90px 90px, 100% 100%;
+}
+:root:not([data-theme="classic"]) .m-blitz .pbar i {
+  background-image: var(--leo-btn), linear-gradient(90deg, #F5BE42, #D98A16);
+  background-size: 90px 90px, 100% 100%;
+}
+:root:not([data-theme="classic"]) .s-sub {
+  align-self: center;
+  background: var(--card-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 12px;
+  margin-top: 2px;
+}
+:root:not([data-theme="classic"]) .stage {
+  position: relative;
+  margin: 8px 12px;
+  padding: 22px 16px 14px;
+  border-radius: 26px;
+  border: 1.5px solid var(--line);
+  background-color: var(--card);
+  /* Абсолютно чистый кремовый центр под слово и мягкий леопард по дальним углам */
+  background-image:
+    radial-gradient(ellipse 84% 72% at 50% 50%, var(--card) 0%, var(--card) 74%, transparent 100%),
+    var(--leo-plaque);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 190px 190px;
+  box-shadow: var(--shadow);
+}
+:root:not([data-theme="classic"]) .stage::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 8px;
+  border-radius: 24px 24px 0 0;
+  background-image: var(--leo-fur), var(--fur-grad);
+  background-size: 145px 145px, 100% 100%;
+  background-position: 16px -22px, 0 0;
+  opacity: var(--leo-ribbon-op);
+  pointer-events: none;
+}
+:root[data-theme="soft"] .stage {
+  background-image: none;
+}
+:root:not([data-theme="classic"]) .dock {
+  background-color: var(--bg2);
+  background-image: var(--leo-scrim-dock), var(--leo-page);
+  background-size: 100% 100%, 220px 220px;
+  border-top: 1.5px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 18px -12px rgba(62, 32, 8, .3);
+}
+:root:not([data-theme="classic"]) .ans {
+  background: var(--card);
+  border-color: var(--accent-warm);
+}
+:root:not([data-theme="classic"]) .caret { background: var(--accent-warm); }
+:root:not([data-theme="classic"]) .key {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: 0 2px 0 var(--line), 0 2px 2px rgba(56, 28, 8, .12);
+}
+:root:not([data-theme="classic"]) .key.fn {
+  background: var(--bg2);
+}
+:root:not([data-theme="classic"]) .key.fn.on,
+:root:not([data-theme="classic"]) .key.go {
+  background-color: var(--accent);
+  background-image: var(--leo-btn), var(--leo-btn-grad);
+  background-size: 96px 96px, 100% 100%;
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+:root:not([data-theme="classic"]) .opt,
+:root:not([data-theme="classic"]) .ltile,
+:root:not([data-theme="classic"]) .choice {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+}
+:root:not([data-theme="classic"]) .choice.right {
+  background: var(--good-soft);
+  border-color: var(--good);
+}
+:root:not([data-theme="classic"]) .choice.wrong {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+}
+:root:not([data-theme="classic"]) .bl {
+  color: var(--accent);
+  border: 1px solid var(--accent-gold);
+}
+:root:not([data-theme="classic"]) .slot { color: var(--accent-warm); }
+:root:not([data-theme="classic"]) .slot.active { border-color: var(--accent-warm); }
+:root:not([data-theme="classic"]) .fb {
+  border-top: 4px solid var(--accent-gold);
+}
+:root:not([data-theme="classic"]) .fb.ok { border-top-color: var(--good); }
+:root:not([data-theme="classic"]) .fb.bad { border-top-color: var(--bad); }
+
+/* Итоги */
+:root:not([data-theme="classic"]) .r-mode {
+  align-self: center;
+  background: var(--card-glass);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 14px;
+  color: var(--ink);
+  font-weight: 600;
+}
+:root:not([data-theme="classic"]) .result h2 {
+  align-self: center;
+  background: var(--card-glass);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 6px 16px;
+}
+:root:not([data-theme="classic"]) .grade {
+  border: 3px solid rgba(255, 238, 198, .65);
+}
+:root:not([data-theme="classic"]) .grade.g5 { background-image: var(--leo-btn), linear-gradient(135deg, #1FA971, #13865A); background-size: 110px 110px, 100% 100%; }
+:root:not([data-theme="classic"]) .grade.g4 { background-image: var(--leo-btn), linear-gradient(135deg, #E2A03A, #B5691D); background-size: 110px 110px, 100% 100%; }
+:root:not([data-theme="classic"]) .grade.g3 { background-image: var(--leo-btn), linear-gradient(135deg, #F5A524, #D97E0A); background-size: 110px 110px, 100% 100%; }
+:root:not([data-theme="classic"]) .grade.g2 { background-image: var(--leo-btn), linear-gradient(135deg, #EE5A5F, #C9323A); background-size: 110px 110px, 100% 100%; }
+:root:not([data-theme="classic"]) .grade.score { background-image: var(--leo-btn), linear-gradient(135deg, #F2BA49, #C97E18); background-size: 110px 110px, 100% 100%; }
+:root:not([data-theme="classic"]) .rstats div {
+  border: 1.5px solid var(--line);
+  background-image: var(--leo-scrim-mode), var(--leo-plaque);
+  background-size: 100% 100%, 120px 120px;
+}
+:root:not([data-theme="classic"]) .clean {
+  align-self: center;
+  background: var(--card-glass);
+  border: 1.5px solid var(--good);
+  border-radius: 14px;
+  padding: 8px 16px;
+}

@@ -10,7 +10,7 @@ const pw = (n, a, b, c) => `${n} ${plural(n, a, b, c)}`;
 
 /* =========================== Состояние =========================== */
 const KEY = 'slovarik.v1';
-const DEF = { sound: true, voice: true, rate: 0.85, stress: true, strictYo: true, sessionSize: 15, newPerSession: 5, dailyGoal: 100, haptic: true };
+const DEF = { sound: true, voice: true, rate: 0.85, stress: true, strictYo: true, sessionSize: 15, newPerSession: 5, dailyGoal: 100, haptic: true, theme: 'leopard' };
 function fresh() {
   return { v: 1, words: {}, xp: 0, days: {}, ach: {}, best: { blitz: 0, survival: 0 },
     tot: { sessions: 0, answers: 0, correct: 0, fixed: 0, bestCombo: 0, exams: 0 },
@@ -25,6 +25,7 @@ function hydrateState(s) {
   if (!(Number(settings.sessionSize) > 0)) settings.sessionSize = DEF.sessionSize;
   if (!(Number(settings.newPerSession) > 0)) settings.newPerSession = DEF.newPerSession;
   if (!(Number(settings.rate) > 0)) settings.rate = DEF.rate;
+  if (!['leopard', 'soft', 'classic'].includes(settings.theme)) settings.theme = DEF.theme;
   return {
     ...f,
     words: isObj(s.words) ? s.words : {},
@@ -50,6 +51,15 @@ let S = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const cfg = () => S.settings;
 sfx.on = cfg().sound;
+function applyTheme() {
+  const t = cfg().theme || 'leopard';
+  document.documentElement.dataset.theme = t;
+  const light = document.querySelector('meta[name="theme-color"][media*="light"]');
+  const dark = document.querySelector('meta[name="theme-color"][media*="dark"]');
+  if (light) light.content = t === 'classic' ? '#F4EFE6' : '#F4E5CD';
+  if (dark) dark.content = t === 'classic' ? '#14171D' : '#1E1510';
+}
+applyTheme();
 
 let W = [], byId = new Map();
 function rebuild() { W = C.buildWords(WORDS_RAW, C.parseCustom(S.custom)); byId = new Map(W.map(w => [w.id, w])); }
@@ -235,7 +245,7 @@ function homeHTML() {
       <div class="row-btns"><button class="btn small" data-a="introOk">Понятно</button><button class="btn small ghost" data-a="about">Почему так?</button></div>
     </section>` : ''}
     <button class="cta" data-a="smart">
-      <span class="cta-ic">🧠</span>
+      <span class="cta-ic">${cfg().theme === 'classic' ? '🧠' : '🐆'}</span>
       <span class="cta-t"><b>Умная тренировка</b><small>${sub}</small></span>
       <span class="cta-go">›</span>
     </button>
@@ -371,6 +381,9 @@ function settingsHTML() {
   const nCustom = W.filter(w => w.custom).length;
   return `<main class="screen">
     <header class="top"><h1>Настройки</h1></header>
+    <section class="card list">
+      ${segHTML('theme', 'Оформление', ['leopard', 'soft', 'classic'], v => ({ leopard: '🐆 Леопард', soft: 'Нежный', classic: 'Классика' }[v]))}
+    </section>
     <section class="card list">
       ${toggleHTML('voice', 'Озвучка слов', voiceTxt)}
       ${segHTML('rate', 'Скорость речи', [0.7, 0.85, 1], v => ({ 0.7: 'медленно', 0.85: 'обычно', 1: 'быстро' }[v]))}
@@ -1034,7 +1047,7 @@ const ACT = {
     if (k === 'voice' && S.settings.voice) tts.refresh();
     render();
   },
-  seg: d => { S.settings[d.k] = +d.v; save(); render(); },
+  seg: d => { S.settings[d.k] = d.k === 'theme' ? d.v : +d.v; save(); if (d.k === 'theme') applyTheme(); render(); },
   testVoice: () => { tts.refresh(); if (!tts.speak('Медведь ведает, где мёд', cfg().rate)) toast('Русский голос не найден. Установите его в настройках телефона (Озвучивание / Синтез речи).'); else render(); },
   saveCustom: () => {
     const ta = document.getElementById('custom'); S.custom = ta.value; save(); rebuild();
@@ -1047,7 +1060,7 @@ const ACT = {
   },
   reset: () => {
     if (!confirm('Сбросить весь прогресс? Это нельзя отменить.')) return;
-    const keep = { settings: S.settings, custom: S.custom }; S = { ...fresh(), ...keep, intro: true }; save(); rebuild(); toast('Прогресс сброшен'); go('home');
+    const keep = { settings: S.settings, custom: S.custom }; S = { ...fresh(), ...keep, intro: true }; save(); rebuild(); applyTheme(); toast('Прогресс сброшен'); go('home');
   },
 };
 
@@ -1117,7 +1130,7 @@ $app.addEventListener('change', e => {
     const d = JSON.parse(t);
     if (!isObj(d) || d.v !== 1 || !isObj(d.words)) throw new Error('bad');
     S = hydrateState(d);
-    save(); rebuild(); sfx.on = cfg().sound; toast('Прогресс загружен'); render();
+    save(); rebuild(); applyTheme(); sfx.on = cfg().sound; toast('Прогресс загружен'); render();
   }).catch(() => toast('Не получилось прочитать файл')).finally(() => { e.target.value = ''; });
 });
 
