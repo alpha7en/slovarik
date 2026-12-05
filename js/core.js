@@ -67,12 +67,18 @@ export function parseWord(src) {
     const ch = src[i];
     if (ch === '[') {
       const j = src.indexOf(']', i);
+      if (j === -1) continue;
       let inner = src.slice(i + 1, j), alts = null;
       if (inner.includes('|')) { const p = inner.split('|'); inner = p[0]; alts = p.slice(1); }
-      groups.push({ start: text.length, ans: inner, alts: alts || defaultAlts(inner, src[j + 1]) });
-      text += inner; i = j; continue;
+      if (inner) {
+        const nextCh = src[j + 1] === "'" ? src[j + 2] : src[j + 1];
+        groups.push({ start: text.length, ans: inner, alts: alts || defaultAlts(inner, nextCh) });
+        text += inner;
+      }
+      i = j; continue;
     }
-    if (ch === "'") { stress.push(text.length - 1); continue; }
+    if (ch === ']') continue;
+    if (ch === "'") { if (text.length > 0) stress.push(text.length - 1); continue; }
     text += ch;
   }
   for (const g of groups) { g.end = g.start + g.ans.length; g.cat = catOf(g.ans); }
@@ -110,17 +116,30 @@ export function spell(w, subs = {}) {
 }
 
 const VSWAP = { 'а': ['о'], 'о': ['а'], 'е': ['и'], 'и': ['е'], 'я': ['е'] };
-function randomSwap(w) {
+function extraSwaps(w, bases) {
   const chars = [...w.text];
   const inG = new Set(); w.groups.forEach(g => { for (let k = g.start; k < g.end; k++) inG.add(k); });
-  const cand = chars.map((_, i) => i).filter(i => !inG.has(i) && !w.stress.includes(i) && VSWAP[chars[i]]);
-  if (cand.length) { const i = pick(cand); chars[i] = pick(VSWAP[chars[i]]); return chars.join(''); }
-  const cons = chars.map((_, i) => i).filter(i => /[бвгджзклмнпрстфхцчшщ]/.test(chars[i]));
-  if (!cons.length) return null;
-  const i = pick(cons); chars.splice(i, 0, chars[i]); return chars.join('');
+  const vIdx = chars.map((_, i) => i).filter(i => !inG.has(i) && !w.stress.includes(i) && VSWAP[chars[i]]);
+  const vList = [];
+  for (const i of vIdx) for (const r of VSWAP[chars[i]]) {
+    const a = chars.slice(); a[i] = r; vList.push(a.join(''));
+  }
+  const combo = [];
+  for (const b of bases) {
+    const bc = [...b];
+    if (bc.length !== chars.length) continue;
+    for (const i of vIdx) for (const r of VSWAP[chars[i]]) {
+      if (bc[i] === chars[i]) { const a = bc.slice(); a[i] = r; combo.push(a.join('')); }
+    }
+  }
+  const cons = chars.map((_, i) => i).filter(i => /[бвгджзклмнпрстфхцчшщ]/.test(chars[i]) && chars[i - 1] !== chars[i] && chars[i + 1] !== chars[i]);
+  const innerCons = cons.filter(i => i > 0 && i < chars.length - 1);
+  const outerCons = cons.filter(i => i === 0 || i === chars.length - 1);
+  const dbl = [...shuffle(innerCons), ...shuffle(outerCons)].map(i => { const a = chars.slice(); a.splice(i, 0, a[i]); return a.join(''); });
+  return [...shuffle(vList), ...shuffle(combo), ...dbl];
 }
 
-// Правдоподобные ошибочные написания: сначала одна ошибка в трудном месте, потом две
+// Правдоподобные ошибочные написания: сначала одна ошибка в трудном месте, потом две, затем запасные
 export function misspellings(w, n = 3) {
   const out = new Set(), singles = [];
   w.groups.forEach((g, i) => g.alts.forEach(a => singles.push({ [i]: a })));
@@ -128,11 +147,20 @@ export function misspellings(w, n = 3) {
   for (let a = 0; a < singles.length; a++) for (let b = a + 1; b < singles.length; b++) {
     if (Object.keys(singles[a])[0] !== Object.keys(singles[b])[0]) pairs.push({ ...singles[a], ...singles[b] });
   }
-  for (const sub of [...shuffle(singles), ...shuffle(pairs)]) {
-    const s = spell(w, sub); if (s !== w.text) out.add(s); if (out.size >= n) break;
+  const singleWords = [];
+  for (const sub of shuffle(singles)) {
+    const s = spell(w, sub);
+    if (s !== w.text) { singleWords.push(s); out.add(s); }
+    if (out.size >= n) return [...out].slice(0, n);
   }
-  let guard = 0;
-  while (out.size < n && guard++ < 60) { const s = randomSwap(w); if (s && s !== w.text) out.add(s); }
+  for (const sub of shuffle(pairs)) {
+    const s = spell(w, sub); if (s !== w.text) out.add(s);
+    if (out.size >= n) return [...out].slice(0, n);
+  }
+  for (const s of extraSwaps(w, singleWords)) {
+    if (s !== w.text) out.add(s);
+    if (out.size >= n) break;
+  }
   return [...out].slice(0, n);
 }
 

@@ -16,10 +16,33 @@ function fresh() {
     tot: { sessions: 0, answers: 0, correct: 0, fixed: 0, bestCombo: 0, exams: 0 },
     cats: {}, settings: { ...DEF }, custom: '', last: {}, intro: false };
 }
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function hydrateState(s) {
+  const f = fresh();
+  if (!isObj(s) || s.v !== 1) return f;
+  const settings = { ...DEF, ...(isObj(s.settings) ? s.settings : {}) };
+  if (!(Number(settings.dailyGoal) > 0)) settings.dailyGoal = DEF.dailyGoal;
+  if (!(Number(settings.sessionSize) > 0)) settings.sessionSize = DEF.sessionSize;
+  if (!(Number(settings.newPerSession) > 0)) settings.newPerSession = DEF.newPerSession;
+  if (!(Number(settings.rate) > 0)) settings.rate = DEF.rate;
+  return {
+    ...f,
+    words: isObj(s.words) ? s.words : {},
+    xp: Number.isFinite(s.xp) && s.xp >= 0 ? s.xp : 0,
+    days: isObj(s.days) ? s.days : {},
+    ach: isObj(s.ach) ? s.ach : {},
+    best: { ...f.best, ...(isObj(s.best) ? s.best : {}) },
+    tot: { ...f.tot, ...(isObj(s.tot) ? s.tot : {}) },
+    cats: isObj(s.cats) ? s.cats : {},
+    settings,
+    custom: typeof s.custom === 'string' ? s.custom : '',
+    last: isObj(s.last) ? s.last : {},
+    intro: !!s.intro,
+  };
+}
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.v === 1) { const f = fresh(); return { ...f, ...s, settings: { ...DEF, ...s.settings }, tot: { ...f.tot, ...s.tot }, best: { ...f.best, ...s.best } }; }
+    return hydrateState(JSON.parse(localStorage.getItem(KEY)));
   } catch (e) {}
   return fresh();
 }
@@ -218,7 +241,7 @@ function homeHTML() {
     </button>
     ${fix ? `<button class="card fixbar" data-a="mistakes"><span class="fx-ic">🩹</span><span class="cta-t"><b>Работа над ошибками</b><small>${pw(fix, 'слово ждёт', 'слова ждут', 'слов ждут')} исправления</small></span><span class="cta-go">›</span></button>` : ''}
     <section class="card mastery" data-a="tab" data-v="words">
-      <div class="mrow"><b>Выучено ${learned} из ${W.length}</b><small class="muted">${Math.round(learned / W.length * 100)}%</small></div>
+      <div class="mrow"><b>Выучено ${learned} из ${W.length}</b><small class="muted">${W.length ? Math.round(learned / W.length * 100) : 0}%</small></div>
       ${stackBar(c)}${legend(c)}
     </section>
     <h3 class="sec">Режимы</h3>
@@ -241,13 +264,16 @@ function wordListHTML() {
   const q = wf.q.trim().toLowerCase().replace(/ё/g, 'е');
   let list = W.filter(w => !q || w.text.toLowerCase().replace(/ё/g, 'е').includes(q));
   if (wf.filter === 'hard') list = list.filter(w => { const s = peek(w.id); return s && s.seen && (s.fix || s.bad > 0); }).sort((a, b) => weakness(b) - weakness(a));
-  else if (wf.filter !== 'all') list = list.filter(w => status(w.id) === wf.filter);
+  else {
+    if (wf.filter !== 'all') list = list.filter(w => status(w.id) === wf.filter);
+    list.sort((a, b) => a.text.localeCompare(b.text, 'ru'));
+  }
   if (!list.length) return '<p class="empty">Здесь пока пусто</p>';
   let html = '', cur = '';
   for (const w of list) {
-    if (wf.filter !== 'hard' && w.letter !== cur) { cur = w.letter; html += `<div class="lhead">${cur}</div>`; }
+    if (wf.filter !== 'hard' && w.letter !== cur) { cur = w.letter; html += `<div class="lhead">${esc(cur)}</div>`; }
     const s = peek(w.id), stt = status(w.id);
-    html += `<button class="wrow st-${stt}" data-a="word" data-id="${esc(w.id)}"><span class="we">${w.emoji}</span><span class="wt">${wordView(w, { size: 19, cls: 'inline' })}</span>${s?.fix ? '<span class="tag bad">ошибка</span>' : ''}${dots(s?.lvl || 0)}</button>`;
+    html += `<button class="wrow st-${stt}" data-a="word" data-id="${esc(w.id)}"><span class="we">${esc(w.emoji)}</span><span class="wt">${wordView(w, { size: 19, cls: 'inline' })}</span>${s?.fix ? '<span class="tag bad">ошибка</span>' : ''}${dots(s?.lvl || 0)}</button>`;
   }
   return html;
 }
@@ -262,7 +288,7 @@ function wordSheetHTML(id) {
   const s = peek(id) || C.blank();
   const next = !s.seen ? 'не начато' : s.due <= Date.now() ? 'сегодня' : 'через ' + humanDur(s.due - Date.now());
   return `<div class="wd">
-    <div class="emo xl">${w.emoji}</div>
+    <div class="emo xl">${esc(w.emoji)}</div>
     ${wordView(w, { hl: true, max: 52 })}
     <button class="btn ghost small" data-a="say" data-id="${esc(id)}">🔊 Послушать</button>
     ${w.hint ? `<div class="hint">💡 ${esc(w.hint)}</div>` : ''}
@@ -324,7 +350,7 @@ function statsHTML() {
     </section>
     ${hard.length ? `<section class="card">
       <div class="mrow"><b>Мои трудные слова</b><button class="link" data-a="trainHard">Потренировать →</button></div>
-      <div class="hardlist">${hard.map(w => `<button class="hw" data-a="word" data-id="${esc(w.id)}">${w.emoji} ${esc(w.text)} <small>${peek(w.id).bad}✗</small></button>`).join('')}</div>
+      <div class="hardlist">${hard.map(w => `<button class="hw" data-a="word" data-id="${esc(w.id)}">${esc(w.emoji)} ${esc(w.text)} <small>${peek(w.id).bad}✗</small></button>`).join('')}</div>
     </section>` : ''}
     <section class="card">
       <div class="mrow"><b>Награды</b><small class="muted">${Object.keys(S.ach).length} из ${ACH.length}</small></div>
@@ -405,13 +431,13 @@ function setupHTML() {
   const list = selectWords(o);
   const timed = m === 'blitz' || m === 'survival';
   const n = timed || !o.count ? list.length : Math.min(o.count, list.length);
-  const letters = [...new Set(W.map(w => w.letter))];
+  const letters = [...new Set(W.map(w => w.letter))].sort((a, b) => a.localeCompare(b, 'ru'));
   let warn = '';
   if (m === 'learn' && o.src === 'all') warn = 'Совет: для знакомства выбери «Не выучены» — или букву.';
   if (m === 'pick' && list.length && list.filter(w => (peek(w.id)?.lvl || 0) < 2).length > list.length / 2) warn = 'Совет: «Найди верное» лучше для слов, которые ты уже начал учить.';
   return `<h2>${M.ic} ${M.name}</h2><p class="muted">${M.long}</p>
     <div class="field"><label>Какие слова</label><div class="chips">${SRC.map(([k, t]) => chip('src', k, t, o.src === k)).join('')}</div>
-      ${o.src === 'letters' ? `<div class="chips letters">${letters.map(l => chip('letter', l, l, o.letters.includes(l))).join('')}</div>` : ''}
+      ${o.src === 'letters' ? `<div class="chips letters">${letters.map(l => chip('letter', l, esc(l), o.letters.includes(l))).join('')}</div>` : ''}
       ${o.src === 'cats' ? `<div class="chips">${Object.entries(C.CATS).filter(([k]) => W.some(w => w.cats.includes(k))).map(([k, c]) => chip('cat', k, c.name, o.cats.includes(k))).join('')}</div>` : ''}
     </div>
     ${!timed ? `<div class="field"><label>Порядок</label><div class="chips">${ORD.map(([k, t]) => chip('order', k, t, o.order === k)).join('')}</div></div>
@@ -426,7 +452,7 @@ function selectWords(o) {
   let list = W.slice();
   if (o.src === 'letters' && o.letters.length) list = list.filter(w => o.letters.includes(w.letter));
   if (o.src === 'cats' && o.cats.length) list = list.filter(w => w.cats.some(c => o.cats.includes(c)));
-  if (o.src === 'weak') list = list.filter(w => { const s = peek(w.id); return s && s.seen && (s.fix || s.bad / (s.ok + s.bad) >= 0.2 || s.lvl < 2); });
+  if (o.src === 'weak') list = list.filter(w => { const s = peek(w.id); if (!s || !s.seen) return false; const tot = s.ok + s.bad; return s.fix || (tot > 0 && s.bad / tot >= 0.2) || s.lvl < 2; });
   if (o.src === 'unlearned') list = list.filter(w => (peek(w.id)?.lvl || 0) < 3);
   if (o.src === 'due') list = list.filter(w => isDue(w));
   return order(list, o.order);
@@ -686,7 +712,7 @@ function gapPick(v) {
   } else finishItem(cur.failed.length === 0, { groups: cur.gaps, failedGroups: cur.failed });
 }
 function pickChoice(i) {
-  const cur = session?.cur; if (!cur || cur.phase !== 'answer') return;
+  const cur = session?.cur; if (!cur || cur.phase !== 'answer' || i < 0 || i >= cur.choices.length) return;
   const choice = cur.choices[i], ok = choice === cur.w.text;
   cur.chosen = i;
   if (ok) finishItem(true, {});
@@ -715,9 +741,10 @@ function blitzAnswer(saysRight) {
   } else {
     s.combo = 0; sfx.bad(); if (cfg().haptic) vibrate(70);
     s.pauseAt = Date.now(); render(); shake('.stage');
-    later(() => { s.endAt += Date.now() - s.pauseAt; s.pauseAt = 0; blitzNext(); }, 1500);
+    later(() => { if (session !== s || s.ended) return; s.endAt += Date.now() - s.pauseAt; s.pauseAt = 0; blitzNext(); }, 1500);
   }
   S.tot.bestCombo = Math.max(S.tot.bestCombo, s.maxCombo);
+  save();
 }
 function blitzTick() {
   const s = session; if (!s || s.mode !== 'blitz' || s.ended) return;
@@ -759,7 +786,12 @@ function endSession() {
   const n = s.tn, okN = s.tok;
   const lvlBefore = levelInfo(S.xp).L;
   let grade = null;
-  if (s.mode === 'exam') { const e = n - okN; grade = e === 0 ? 5 : e <= 2 ? 4 : e <= 4 ? 3 : 2; if (grade === 5) s.xp += 25; S.tot.exams++; }
+  if (s.mode === 'exam') {
+    if (n >= 10) { const e = n - okN; grade = e === 0 ? 5 : e <= 2 ? 4 : e <= 4 ? 3 : 2; }
+    else if (n > 0) { const a = okN / n; grade = a >= 0.95 ? 5 : a >= 0.8 ? 4 : a >= 0.6 ? 3 : 2; }
+    if (grade === 5 && n >= 5) s.xp += 25;
+    if (n > 0) S.tot.exams++;
+  }
   else if (s.mode !== 'blitz' && s.mode !== 'survival' && n) { const a = okN / n; grade = a >= 0.95 ? 5 : a >= 0.8 ? 4 : a >= 0.6 ? 3 : 2; if (grade === 5) s.xp += 10; }
   let record = false;
   if (s.mode === 'blitz' && s.score > S.best.blitz) { record = true; S.best.blitz = s.score; }
@@ -771,7 +803,7 @@ function endSession() {
   const lvlAfter = levelInfo(S.xp).L;
   save();
   result = {
-    mode: s.mode, grade, n, okN, xp: s.xp, ms: Date.now() - s.start, maxCombo: s.maxCombo, score: s.score,
+    mode: s.mode, grade, n, okN, done: s.n, xp: s.xp, ms: Date.now() - s.start, maxCombo: s.maxCombo, score: s.score,
     errors: [...s.wrong.keys()].map(id => ({ id, typed: s.wrong.get(id) })),
     all: s.mode === 'exam' ? s.order.map(id => ({ id, ok: !s.wrong.has(id), typed: s.typed[id] })) : null,
     ach, record, best: s.mode === 'blitz' ? S.best.blitz : S.best.survival, goalDone, levelUp: lvlAfter > lvlBefore ? lvlAfter : 0, again: s.again,
@@ -821,7 +853,7 @@ function topHTML() {
 }
 function exHTML(cur) {
   const w = cur.w;
-  const emo = `<div class="emo">${w.emoji}</div>`;
+  const emo = `<div class="emo">${esc(w.emoji)}</div>`;
   const exam = session.mode === 'exam';
   switch (cur.type) {
     case 'learn':
@@ -886,7 +918,7 @@ function feedbackHTML(cur) {
   }
   const typed = cur.info?.ops ? `<div class="diff"><small>${cur.type === 'pick' ? 'Ты выбрал(а)' : 'Твой ответ'}:</small><div class="dt">${diffHTML(cur.info.ops)}</div></div>` : '';
   const lost = session.mode === 'survival' ? `<span class="gain bad">−❤️</span>` : '';
-  return `<div class="fb bad"><div class="fb-row"><span class="fb-ic">✗</span><b>Ошибка</b>${lost}<button class="sayfb" data-a="sayCur">${canSpeak() ? '🔊' : ''}</button></div>
+  return `<div class="fb bad"><div class="fb-row"><span class="fb-ic">✗</span><b>Ошибка</b>${lost}${canSpeak() ? '<button class="sayfb" data-a="sayCur" aria-label="Послушать">🔊</button>' : ''}</div>
     <small class="muted">Правильно:</small>${wordView(w, { hl: true, max: 40 })}
     ${typed}
     ${w.hint ? `<div class="hint">💡 ${esc(w.hint)}</div>` : ''}
@@ -912,13 +944,13 @@ function resultHTML() {
     const w = byId.get(e.id); if (!w) return '';
     const ok = r.all ? e.ok : false;
     const t = !ok && e.typed != null && e.typed !== '' ? `<div class="dt small">${diffHTML(C.check(w, e.typed, cfg().strictYo).ops)}</div>` : '';
-    return `<button class="err ${ok ? 'okk' : ''}" data-a="word" data-id="${esc(w.id)}"><span class="we">${ok ? '✅' : w.emoji}</span><span class="et">${wordView(w, { hl: !ok, size: 20, cls: 'inline' })}${t}</span></button>`;
+    return `<button class="err ${ok ? 'okk' : ''}" data-a="word" data-id="${esc(w.id)}"><span class="we">${ok ? '✅' : esc(w.emoji)}</span><span class="et">${wordView(w, { hl: !ok, size: 20, cls: 'inline' })}${t}</span></button>`;
   }).join('');
   return `<main class="screen result">
     <div class="r-mode">${M.ic} ${M.name}</div>
     ${head}
     <div class="rstats">
-      ${r.grade ? `<div><b>${r.okN}/${r.n}</b><small>верных ответов</small></div>` : `<div><b>${r.score}</b><small>очков</small></div>`}
+      ${r.grade ? `<div><b>${r.okN}/${r.n}</b><small>верных ответов</small></div>` : timed ? `<div><b>${r.score}</b><small>очков</small></div>` : `<div><b>${r.done}</b><small>${plural(r.done, 'задание', 'задания', 'заданий')}</small></div>`}
       <div><b>+${r.xp}</b><small>XP</small></div>
       <div><b>${r.maxCombo}</b><small>макс. комбо</small></div>
       <div><b>${fmtTime(r.ms)}</b><small>время</small></div>
@@ -1064,8 +1096,15 @@ document.addEventListener('keydown', e => {
   if (cur.type === 'pick' && cur.phase === 'answer' && /^[1-4]$/.test(e.key)) pickChoice(+e.key - 1);
   if (cur.type === 'tf' && cur.phase === 'answer') { if (e.key === 'ArrowRight') blitzAnswer(true); if (e.key === 'ArrowLeft') blitzAnswer(false); }
   if (cur.type === 'build' && cur.phase === 'answer') {
-    if (e.key === 'Backspace') { cur.used.pop(); render(); }
-    else if (/^[а-яё]$/i.test(e.key)) { const i = cur.tiles.findIndex((t, j) => !cur.used.includes(j) && t.ch === e.key); if (i >= 0) { cur.used.push(i); render(); } }
+    if (e.key === 'Backspace') { e.preventDefault(); cur.used.pop(); render(); }
+    else if (e.key === ' ') {
+      const i = cur.tiles.findIndex((t, j) => !cur.used.includes(j) && t.ch === '␣');
+      if (i >= 0) { e.preventDefault(); cur.used.push(i); render(); }
+    } else if (/^[а-яё]$/i.test(e.key)) {
+      let i = cur.tiles.findIndex((t, j) => !cur.used.includes(j) && t.ch === e.key);
+      if (i < 0) { const lo = e.key.toLowerCase(); i = cur.tiles.findIndex((t, j) => !cur.used.includes(j) && t.ch.toLowerCase() === lo); }
+      if (i >= 0) { e.preventDefault(); cur.used.push(i); render(); }
+    }
   }
 });
 $app.addEventListener('input', e => {
@@ -1076,11 +1115,10 @@ $app.addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
   f.text().then(t => {
     const d = JSON.parse(t);
-    if (!d || d.v !== 1 || typeof d.words !== 'object') throw new Error('bad');
-    const base = fresh();
-    S = { ...base, ...d, settings: { ...DEF, ...d.settings }, tot: { ...base.tot, ...d.tot }, best: { ...base.best, ...d.best } };
+    if (!isObj(d) || d.v !== 1 || !isObj(d.words)) throw new Error('bad');
+    S = hydrateState(d);
     save(); rebuild(); sfx.on = cfg().sound; toast('Прогресс загружен'); render();
-  }).catch(() => toast('Не получилось прочитать файл'));
+  }).catch(() => toast('Не получилось прочитать файл')).finally(() => { e.target.value = ''; });
 });
 
 /* ---------- Кнопка «Назад» (Android) ---------- */

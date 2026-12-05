@@ -1,5 +1,5 @@
 // Офлайн-режим: сначала сеть (чтобы обновления приходили сразу), при её отсутствии — кэш.
-const CACHE = 'slovarik-v1';
+const CACHE = 'slovarik-v2';
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/core.js', 'js/words.js', 'js/fx.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
